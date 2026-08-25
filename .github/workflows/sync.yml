@@ -1,0 +1,28 @@
+name: Garmin Sync
+
+on:
+  workflow_dispatch:       # ejecución manual desde GitHub Actions
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run sync
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          TZONE_ATHLETE_ID: ${{ secrets.TZONE_ATHLETE_ID }}
+          TZONE_API_URL: ${{ secrets.TZONE_API_URL }}
+          TZONE_API_KEY: ${{ secrets.TZONE_API_KEY }}
+          GARMIN_DATA_DIR: /tmp/garmin-tokens
+        run: python garmin_sync.py --once --hours 24
